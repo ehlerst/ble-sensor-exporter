@@ -1,0 +1,13 @@
+[Unit]
+Description=BLE Sensor Exporter
+After=network.target
+
+[Service]
+EnvironmentFile=-/etc/default/ble-sensor-exporter
+ExecStart=/usr/local/bin/ble-sensor-exporter $BLE_SENSOR_EXPORTER_OPTS
+Restart=always
+User=root
+# Root is required to execute hcitool and btmon
+
+[Install]
+WantedBy=multi-user.target
