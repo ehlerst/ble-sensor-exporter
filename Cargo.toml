@@ -2,6 +2,9 @@
 name = "ble-sensor-exporter"
 version = "1.0.0"
 edition = "2021"
+license = "Apache-2.0"
+description = "Prometheus /metrics exporter for Bluetooth Low Energy (BLE) environmental sensors"
+repository = "https://github.com/ehlerst/ble-sensor-exporter"
 
 [dependencies]
 ureq = { version = "2.9.7", default-features = false, features = ["json"] }
