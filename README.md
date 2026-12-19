@@ -2,6 +2,8 @@
 
 A lightweight, dependency-free Rust application designed for the Raspberry Pi Zero W (or any Linux machine) to read advertising beacons from various BLE thermometers and export their metrics to Prometheus and OpenTelemetry (OTLP).
 
+📖 **[Documentation](https://ehlerst.github.io/ble-sensor-exporter/)** · 📋 **[Changelog](CHANGELOG.md)** · 📦 **[Releases](https://github.com/ehlerst/ble-sensor-exporter/releases)**
+
 ## Features
 - **Broad Device Support:**
   - **Govee:** H5075 and other H-series BLE beacons.
@@ -10,7 +12,7 @@ A lightweight, dependency-free Rust application designed for the Raspberry Pi Ze
   - **RuuviTag:** RAWv2 (Data Format 5) environmental beacons.
 - **Zero-Dependency Bluetooth Parsing:** Spawns and streams output from `hcitool` and `btmon`, bypassing complex Bluetooth C library dependency chains to ensure simple, robust cross-compilation.
 - **Built-in Prometheus Exporter:** Exposes a lightweight Prometheus HTTP scraper endpoint (default port: `9103`).
-- **OTLP Metrics Pushing:** Pushes gauge metrics directly to any standard OpenTelemetry HTTP JSON receiver (e.g. `http://loki:4318/v1/metrics`).
+- **OTLP Metrics Pushing:** Pushes gauge metrics directly to any standard OpenTelemetry HTTP JSON receiver (e.g. `http://localhost:4318/v1/metrics`).
 - **Autodiscovery:** Auto-discovers any broadcasting supported BLE sensor in range, or can be restricted to specific target MAC addresses.
 - **Custom Naming Labels:** Allows associating user-friendly location names (like `living_room`) with device MAC addresses.
 
@@ -83,10 +85,10 @@ You can configure the exporter to monitor multiple sensors in two different mode
 Restricts decoding to only the specified MAC addresses and assigns custom location labels to each:
 ```ini
 BLE_SENSOR_EXPORTER_OPTS="-prom-port 9103 \
-  -mac A4:C1:38:54:6B:55 -location A4:C1:38:54:6B:55=first_floor_office \
-  -mac A4:C1:38:12:34:56 -location A4:C1:38:12:34:56=living_room \
-  -mac A4:C1:38:78:90:AB -location A4:C1:38:78:90:AB=master_bedroom \
-  -otlp-endpoint http://prom.k.net:4318/v1/metrics \
+  -mac AA:BB:CC:DD:EE:01 -location AA:BB:CC:DD:EE:01=office \
+  -mac AA:BB:CC:DD:EE:02 -location AA:BB:CC:DD:EE:02=living_room \
+  -mac AA:BB:CC:DD:EE:03 -location AA:BB:CC:DD:EE:03=bedroom \
+  -otlp-endpoint http://localhost:4318/v1/metrics \
   -interval 15"
 ```
 
@@ -94,9 +96,9 @@ BLE_SENSOR_EXPORTER_OPTS="-prom-port 9103 \
 Omits the `-mac` filters entirely. The exporter will automatically detect, decode, and push metrics for **every** supported BLE sensor it hears in Bluetooth range. You can still supply optional location mappings for known devices:
 ```ini
 BLE_SENSOR_EXPORTER_OPTS="-prom-port 9103 \
-  -location A4:C1:38:54:6B:55=first_floor_office \
-  -location A4:C1:38:12:34:56=living_room \
-  -otlp-endpoint http://prom.k.net:4318/v1/metrics \
+  -location AA:BB:CC:DD:EE:01=office \
+  -location AA:BB:CC:DD:EE:02=living_room \
+  -otlp-endpoint http://localhost:4318/v1/metrics \
   -interval 15"
 ```
 *Any discovered sensor without an explicit location mapping will default to using its MAC address as its location label value.*

@@ -8,4 +8,4 @@
 
 # Options to pass to the ble-sensor-exporter binary
 # By default, it auto-discovers Govee, Xiaomi, Inkbird, and RuuviTag devices. You can also specify targeted MAC addresses:
-BLE_SENSOR_EXPORTER_OPTS="-prom-port 9103 -mac XX:XX:XX:XX:XX:XX -location XX:XX:XX:XX:XX:XX=location_name -otlp-endpoint http://<otel-collector-ip>:4318/v1/metrics -interval 15"
+BLE_SENSOR_EXPORTER_OPTS="-prom-port 9103 -mac AA:BB:CC:DD:EE:FF -location AA:BB:CC:DD:EE:FF=living_room -otlp-endpoint http://localhost:4318/v1/metrics -interval 15"

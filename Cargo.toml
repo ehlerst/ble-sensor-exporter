@@ -1,15 +1,19 @@
 [package]
 name = "ble-sensor-exporter"
-version = "1.0.0"
-edition = "2021"
+version = "1.1.0"
+edition = "2024"
+rust-version = "1.100.1"
 license = "Apache-2.0"
 description = "Prometheus /metrics exporter for Bluetooth Low Energy (BLE) environmental sensors"
 repository = "https://github.com/ehlerst/ble-sensor-exporter"
+documentation = "https://ehlerst.github.io/ble-sensor-exporter/"
+keywords = ["ble", "bluetooth", "prometheus", "opentelemetry", "exporter"]
+categories = ["command-line-utilities", "network-programming"]
 
 [dependencies]
-ureq = { version = "2.9.7", default-features = false, features = ["json"] }
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+ureq = { version = "3.6.0", default-features = false, features = ["json"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 
 [profile.release]
 opt-level = "z"

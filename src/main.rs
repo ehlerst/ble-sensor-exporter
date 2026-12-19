@@ -205,7 +205,7 @@ fn print_help() {
     println!("  -otlp-endpoint <url>    OTLP HTTP receiver endpoint (e.g. http://localhost:4318/v1/metrics)");
     println!("  -interval <secs>        OTLP metric push interval in seconds (default: 15)");
     println!("  -mac <address>          Target MAC address to monitor (can specify multiple times)");
-    println!("  -location <mac=location_name> Custom location label for a MAC address (can specify multiple times, e.g. A4:C1:38:54:6B:55=living_room)");
+    println!("  -location <mac=location_name> Custom location label for a MAC address (can specify multiple times, e.g. AA:BB:CC:DD:EE:FF=living_room)");
     println!("  -debug                  Enable verbose debug logging");
     println!("  -h, --help              Print this help menu");
 }
@@ -462,7 +462,7 @@ fn generate_prometheus_metrics(metrics_map: Arc<RwLock<HashMap<String, SensorMet
 fn get_hostname() -> String {
     std::fs::read_to_string("/proc/sys/kernel/hostname")
         .map(|s| s.trim().to_string())
-        .unwrap_or_else(|_| "pizero".to_string())
+        .unwrap_or_else(|_| "localhost".to_string())
 }
 
 fn push_otlp_metrics(
@@ -590,15 +590,15 @@ fn push_otlp_metrics(
     }
 
     match ureq::post(otlp_endpoint)
-        .set("Content-Type", "application/json")
+        .header("Content-Type", "application/json")
         .send_json(&payload)
     {
-        Ok(response) => {
+        Ok(mut response) => {
             if debug {
                 println!(
                     "OTLP push successful. Status: {}, Response: {}",
                     response.status(),
-                    response.into_string().unwrap_or_default()
+                    response.body_mut().read_to_string().unwrap_or_default()
                 );
             }
             Ok(())
@@ -785,7 +785,7 @@ mod tests {
     fn test_govee_decoding() {
         let data = vec![0x00, 0x03, 0xBF, 0x30, 0x4E, 0x00];
         let decoded = decode_sensor(
-            "A4:C1:38:54:6B:55",
+            "AA:BB:CC:DD:EE:FF",
             "location1",
             None,
             Some(60552),
@@ -809,7 +809,7 @@ mod tests {
         data[8] = 53;   // 53%
         data[9] = 78;   // 78%
         let decoded = decode_sensor(
-            "A4:C1:38:54:6B:55",
+            "AA:BB:CC:DD:EE:FF",
             "location1",
             None,
             None,
@@ -834,7 +834,7 @@ mod tests {
         data[9] = 0xB4; // 5300 = 53%
         data[10] = 78;
         let decoded = decode_sensor(
-            "A4:C1:38:54:6B:55",
+            "AA:BB:CC:DD:EE:FF",
             "location1",
             None,
             None,
@@ -854,7 +854,7 @@ mod tests {
     fn test_inkbird_decoding() {
         let data = vec![0x50, 0x14, 0x00, 0x00, 0x08, 0x64, 0x00];
         let decoded = decode_sensor(
-            "A4:C1:38:54:6B:55",
+            "AA:BB:CC:DD:EE:FF",
             "location1",
             Some("sps_temp"),
             Some(2204),
@@ -881,7 +881,7 @@ mod tests {
         data[13] = 0xAC;
         data[14] = 0xFC; // ~2.98 V
         let decoded = decode_sensor(
-            "A4:C1:38:54:6B:55",
+            "AA:BB:CC:DD:EE:FF",
             "location1",
             None,
             Some(1177),

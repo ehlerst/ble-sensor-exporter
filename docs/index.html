@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ble-sensor-exporter — Lightweight Rust Prometheus &amp; OpenTelemetry BLE Sensor Exporter</title>
+  <meta name="description" content="ble-sensor-exporter is a lightweight, dependency-free Rust Prometheus and OpenTelemetry (OTLP) exporter for Govee, Xiaomi Mijia, Inkbird, and RuuviTag BLE environmental sensors." />
+  <meta name="keywords" content="ble-sensor-exporter, Prometheus BLE exporter, OpenTelemetry OTLP BLE, Govee H5075 Prometheus, Xiaomi LYWSD03MMC exporter, Inkbird IBS-TH1, RuuviTag exporter, Rust Raspberry Pi Zero" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://ehlerst.github.io/ble-sensor-exporter/" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="https://ehlerst.github.io/ble-sensor-exporter/sitemap.xml" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ble-sensor-exporter — Rust Prometheus &amp; OTLP Exporter for BLE Sensors" />
+  <meta property="og:description" content="Monitor Govee, Xiaomi Mijia, Inkbird, and RuuviTag BLE temperature &amp; humidity sensors with ~790 KB RAM. Supports Prometheus /metrics, OTLP HTTP push, and Raspberry Pi ARMv6–AArch64." />
+  <meta property="og:url" content="https://ehlerst.github.io/ble-sensor-exporter/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ble-sensor-exporter — Rust Prometheus &amp; OTLP Exporter for BLE Sensors" />
+  <meta name="twitter:description" content="Lightweight static Rust exporter for BLE environmental sensors with Prometheus /metrics and OTLP HTTP push." />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ble-sensor-exporter",
+    "operatingSystem": "Linux",
+    "applicationCategory": "DeveloperApplication",
+    "softwareVersion": "1.1.0",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "url": "https://ehlerst.github.io/ble-sensor-exporter/",
+    "codeRepository": "https://github.com/ehlerst/ble-sensor-exporter",
+    "programmingLanguage": "Rust",
+    "description": "Lightweight Prometheus and OpenTelemetry (OTLP) exporter for Bluetooth Low Energy (BLE) environmental sensors written in Rust."
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ble-sensor-exporter</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#sensors">Sensors</a>
+        <a href="#install">Install</a>
+        <a href="#metrics">Metrics</a>
+        <a href="#config">CLI &amp; Config</a>
+        <a href="https://github.com/ehlerst/ble-sensor-exporter" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container">
+      <section class="hero" style="border-top: none;">
+        <div class="badge-row">
+          <span class="badge">Rust 1.100.1 · Edition 2024</span>
+          <span class="badge secondary">Prometheus + OTLP</span>
+          <span class="badge secondary">Apache-2.0</span>
+        </div>
+        <h1>Monitor BLE Sensors with ~790 KB of RAM</h1>
+        <p>
+          <strong>ble-sensor-exporter</strong> is a lightweight Prometheus and OpenTelemetry (OTLP) exporter for
+          Bluetooth Low Energy (BLE) environmental beacons, built in Rust for Raspberry Pi Zero W and Linux edge nodes.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#install">Get Started</a>
+          <a class="btn" href="https://github.com/ehlerst/ble-sensor-exporter/releases" target="_blank" rel="noopener">Download Binaries</a>
+          <a class="btn" href="https://github.com/ehlerst/ble-sensor-exporter" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">~790 KB</div>
+            <div class="stat-label">Resident memory (RSS) on Raspberry Pi Zero W</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">~1.5%</div>
+            <div class="stat-label">CPU usage on single-core ARMv6</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">~860 KB</div>
+            <div class="stat-label">Static MUSL binary with zero C library deps</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">8 Targets</div>
+            <div class="stat-label">Prebuilt x86_64, ARMv6, ARMv7 &amp; AArch64</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <h2>Zero-Dependency Bluetooth Parsing</h2>
+        <p class="section-lead">
+          Instead of linking against heavy D-Bus or BlueZ C development libraries, <code>ble-sensor-exporter</code>
+          streams passive scan advertisements from <code>hcitool</code> and <code>btmon</code> for effortless cross-compilation.
+        </p>
+        <div class="card-grid">
+          <div class="card">
+            <h3>Simple Cross-Compilation</h3>
+            <p>No <code>libdbus</code> or C toolchain headaches—compile static MUSL binaries for ARMv6 Pi Zero W from any x86_64 host.</p>
+          </div>
+          <div class="card">
+            <h3>Autodiscovery &amp; Filtering</h3>
+            <p>Automatically decode every supported BLE sensor in range, or restrict monitoring to specific MAC addresses with custom location labels.</p>
+          </div>
+          <div class="card">
+            <h3>Dual Export Modes</h3>
+            <p>Serve a Prometheus <code>/metrics</code> HTTP endpoint (default port <code>9103</code>) and optionally push metrics to any OTLP HTTP JSON receiver.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sensors">
+        <h2>Supported BLE Sensors</h2>
+        <p class="section-lead">
+          Decodes passive advertising packets from popular off-the-shelf and custom-firmware BLE environmental sensors.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Brand</th>
+                <th>Supported Models / Firmware</th>
+                <th>Identifier</th>
+                <th>Metrics</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Govee</strong></td>
+                <td>H5075 and H-series beacons</td>
+                <td>Company ID <code>60552</code> or name <code>GVH*</code></td>
+                <td>Temperature, Humidity, Battery, RSSI</td>
+              </tr>
+              <tr>
+                <td><strong>Xiaomi Mijia</strong></td>
+                <td>LYWSD03MMC (ATC &amp; PVVX custom firmwares)</td>
+                <td>Service UUID <code>0x181A</code></td>
+                <td>Temperature, Humidity, Battery, RSSI</td>
+              </tr>
+              <tr>
+                <td><strong>Inkbird</strong></td>
+                <td>IBS-TH1 and IBS-TH2</td>
+                <td>Name prefix <code>sps</code> or <code>tps</code></td>
+                <td>Temperature, Humidity, Battery, RSSI</td>
+              </tr>
+              <tr>
+                <td><strong>RuuviTag</strong></td>
+                <td>RAWv2 (Data Format 5)</td>
+                <td>Company ID <code>1177</code> (<code>0x0499</code>)</td>
+                <td>Temperature, Humidity, Battery, RSSI</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>Installation &amp; Systemd Setup</h2>
+        <p class="section-lead">
+          Install <code>bluez</code> for <code>hcitool</code> and <code>btmon</code>, then deploy a prebuilt release binary or compile from source.
+        </p>
+
+        <h3>1. Install BlueZ Prerequisites</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>sudo apt update
+sudo apt install bluez</code></pre>
+        </div>
+
+        <h3>2. Download Binary or Build from Source</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code># Cross-compile for Raspberry Pi Zero W (ARMv6 MUSL)
+cargo build --release --target arm-unknown-linux-musleabihf
+
+# Or build natively on the target host
+make build
+sudo make install</code></pre>
+        </div>
+
+        <h3>3. Configure &amp; Enable Systemd Service</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>sudo cp ble-sensor-exporter.default /etc/default/ble-sensor-exporter
+sudo nano /etc/default/ble-sensor-exporter
+sudo make setup-service</code></pre>
+        </div>
+      </section>
+
+      <section id="metrics">
+        <h2>Exported Metrics</h2>
+        <p class="section-lead">
+          All metrics include <code>location</code>, <code>mac</code>, and <code>brand</code> labels/attributes.
+        </p>
+
+        <h3>Prometheus Endpoint (<code>/metrics</code>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric Name</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Labels</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>sensor_temperature_celsius</code></td>
+                <td>Gauge</td>
+                <td>Temperature in Celsius</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+              <tr>
+                <td><code>sensor_temperature_fahrenheit</code></td>
+                <td>Gauge</td>
+                <td>Temperature in Fahrenheit</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+              <tr>
+                <td><code>sensor_humidity_percent</code></td>
+                <td>Gauge</td>
+                <td>Relative humidity percentage</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+              <tr>
+                <td><code>sensor_battery_percent</code></td>
+                <td>Gauge</td>
+                <td>Battery level percentage</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+              <tr>
+                <td><code>sensor_rssi_dbm</code></td>
+                <td>Gauge</td>
+                <td>Bluetooth signal strength (RSSI)</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+              <tr>
+                <td><code>sensor_last_seen_seconds</code></td>
+                <td>Gauge</td>
+                <td>Unix epoch timestamp of last received packet</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>OpenTelemetry (OTLP HTTP JSON)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>OTLP Metric</th>
+                <th>Unit</th>
+                <th>Description</th>
+                <th>Attributes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>sensor.temperature.celsius</code></td>
+                <td><code>Cel</code></td>
+                <td>Temperature in Celsius</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+              <tr>
+                <td><code>sensor.temperature.fahrenheit</code></td>
+                <td><code>F</code></td>
+                <td>Temperature in Fahrenheit</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+              <tr>
+                <td><code>sensor.humidity</code></td>
+                <td><code>%</code></td>
+                <td>Relative humidity percentage</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+              <tr>
+                <td><code>sensor.battery</code></td>
+                <td><code>%</code></td>
+                <td>Battery level percentage</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+              <tr>
+                <td><code>sensor.rssi</code></td>
+                <td><code>dBm</code></td>
+                <td>Bluetooth signal strength</td>
+                <td><code>location</code>, <code>mac</code>, <code>brand</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="config">
+        <h2>CLI Options &amp; Configuration</h2>
+        <p class="section-lead">
+          Configure via <code>/etc/default/ble-sensor-exporter</code> or pass flags directly on the command line.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Flag</th>
+                <th>Default</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>-prom-port &lt;port&gt;</code></td>
+                <td><code>9103</code></td>
+                <td>Port for the Prometheus HTTP <code>/metrics</code> server</td>
+              </tr>
+              <tr>
+                <td><code>-enable-prom &lt;true|false&gt;</code></td>
+                <td><code>true</code></td>
+                <td>Enable or disable the Prometheus HTTP server</td>
+              </tr>
+              <tr>
+                <td><code>-otlp-endpoint &lt;url&gt;</code></td>
+                <td><em>disabled</em></td>
+                <td>OTLP HTTP receiver endpoint (e.g. <code>http://localhost:4318/v1/metrics</code>)</td>
+              </tr>
+              <tr>
+                <td><code>-interval &lt;secs&gt;</code></td>
+                <td><code>15</code></td>
+                <td>OTLP metric push interval in seconds</td>
+              </tr>
+              <tr>
+                <td><code>-mac &lt;address&gt;</code></td>
+                <td><em>all</em></td>
+                <td>Restrict decoding to specific MAC addresses (repeatable)</td>
+              </tr>
+              <tr>
+                <td><code>-location &lt;mac=name&gt;</code></td>
+                <td><em>MAC address</em></td>
+                <td>Assign a friendly location label to a MAC address (repeatable)</td>
+              </tr>
+              <tr>
+                <td><code>-debug</code></td>
+                <td><code>false</code></td>
+                <td>Enable verbose debug logging</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Explicit Filtering Mode</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>BLE_SENSOR_EXPORTER_OPTS="-prom-port 9103 \
+  -mac AA:BB:CC:DD:EE:01 -location AA:BB:CC:DD:EE:01=office \
+  -mac AA:BB:CC:DD:EE:02 -location AA:BB:CC:DD:EE:02=living_room \
+  -otlp-endpoint http://localhost:4318/v1/metrics \
+  -interval 15"</code></pre>
+        </div>
+
+        <h3>Autodiscovery Mode</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>BLE_SENSOR_EXPORTER_OPTS="-prom-port 9103 \
+  -location AA:BB:CC:DD:EE:01=office \
+  -otlp-endpoint http://localhost:4318/v1/metrics \
+  -interval 15"</code></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>ble-sensor-exporter · Apache-2.0 License</div>
+      <div>
+        <a href="https://github.com/ehlerst/ble-sensor-exporter" target="_blank" rel="noopener">GitHub</a> ·
+        <a href="https://github.com/ehlerst/ble-sensor-exporter/releases" target="_blank" rel="noopener">Releases</a> ·
+        <a href="https://github.com/ehlerst/ble-sensor-exporter/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> ·
+        <a href="https://crates.io/crates/ble-sensor-exporter" target="_blank" rel="noopener">crates.io</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.nextElementSibling.innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
