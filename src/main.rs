@@ -19,6 +19,7 @@ struct SensorMetrics {
     last_seen: u64,
 }
 
+#[optimize(speed)]
 fn decode_hex(s: &str) -> Option<Vec<u8>> {
     let mut bytes = Vec::new();
     let mut chars = s.chars().filter(|c| !c.is_whitespace());
@@ -30,6 +31,7 @@ fn decode_hex(s: &str) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
+#[optimize(speed)]
 fn decode_sensor(
     mac: &str,
     label: &str,
@@ -195,6 +197,7 @@ fn decode_sensor(
     None
 }
 
+#[optimize(size)]
 fn print_help() {
     println!("BLE Sensor Exporter {}", env!("CARGO_PKG_VERSION"));
     println!("Usage: ble-sensor-exporter [options]");
@@ -380,6 +383,7 @@ fn start_bt_monitor(
     });
 }
 
+#[optimize(speed)]
 fn generate_prometheus_metrics(metrics_map: Arc<RwLock<HashMap<String, SensorMetrics>>>) -> String {
     let mut out = String::new();
     let map = match metrics_map.read() {
@@ -459,6 +463,7 @@ fn generate_prometheus_metrics(metrics_map: Arc<RwLock<HashMap<String, SensorMet
     out
 }
 
+#[optimize(size)]
 fn get_hostname() -> String {
     std::fs::read_to_string("/proc/sys/kernel/hostname")
         .map(|s| s.trim().to_string())
@@ -607,6 +612,7 @@ fn push_otlp_metrics(
     }
 }
 
+#[optimize(size)]
 fn start_otlp_push_loop(
     otlp_endpoint: String,
     metrics_map: Arc<RwLock<HashMap<String, SensorMetrics>>>,
@@ -682,6 +688,7 @@ fn run_prometheus_server_blocking(
     }
 }
 
+#[optimize(size)]
 fn main() {
     let mut prom_port = 9103;
     let mut enable_prom = true;

@@ -1,8 +1,8 @@
 [package]
 name = "ble-sensor-exporter"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2024"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 license = "Apache-2.0"
 description = "Prometheus /metrics exporter for Bluetooth Low Energy (BLE) environmental sensors"
 repository = "https://github.com/ehlerst/ble-sensor-exporter"
@@ -20,3 +20,4 @@ opt-level = "z"
 lto = true
 codegen-units = 1
 strip = true
+trim-paths = "all"
